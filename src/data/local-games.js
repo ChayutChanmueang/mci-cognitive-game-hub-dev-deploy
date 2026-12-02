@@ -4,8 +4,9 @@
 // being registered in the database. Their gid is a placeholder: launches from the Test Game Hub
 // never create a user_game_history row, so no score or replay log is written for them.
 //
-// An entry is hidden automatically once a database row with the same `name` exists, so it is
-// safe to leave here for a while — but delete it after the game is registered.
+// An entry is hidden automatically once a database row with the same `name` (slug) exists, and
+// the database row and gid are used instead. Entries are kept on purpose: a new game can be added
+// here first and stays playable on any machine whose database doesn't have its row yet.
 
 export const LOCAL_GAME_GID_PREFIX = "LOCAL-";
 

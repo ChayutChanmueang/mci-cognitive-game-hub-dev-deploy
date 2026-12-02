@@ -1,5 +1,14 @@
 # Development Log (Changelog)
 
+## [2026-12-02] - v1.4.0
+- **Chayut Chanmueang**:
+  - add Missing Item (อะไรหายไป) memory game, ported from prototypes/mem_v2_01.html (MEM002)
+  - add start panel, top-bar HUD, game-over panel and score/feedback popups to Missing Item
+  - add 3 difficulty levels for Missing Item, chosen before entering the game
+  - add Missing Item replay events
+  - add local game list (src/data/local-games.js) so games without a database row still show in the Test Game Hub
+  - use the database entry and gid once a local game is registered, and redirect old LOCAL- links
+
 ## [2026-04-25]
 - **Kong-Nobara**:
   - change age field to date
