@@ -837,6 +837,22 @@ class Database {
         };
     }
 
+    async getAllGames() {
+        await this.initAuth();
+
+        const client = this.getClient();
+        const { data, error } = await client
+            .from(GAME_LIST_TABLE)
+            .select("id, gid, name, th_name, mci_group, max_score, created_at")
+            .order("created_at", { ascending: true });
+
+        if (error) {
+            throw error;
+        }
+
+        return data || [];
+    }
+
     async getGameByGid(gid) {
         const parsedGid = String(gid || "").trim();
         if (!parsedGid) {

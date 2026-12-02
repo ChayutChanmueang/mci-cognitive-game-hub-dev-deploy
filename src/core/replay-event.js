@@ -51,6 +51,13 @@ export const FryFoodReplayEvent = Object.freeze({
     FLIP_DURATION: "fry_food.flip_duration"
 });
 
+export const MissingItemReplayEvent = Object.freeze({
+    ROUND_SHOWN: "missing_item.round_shown",
+    GUESS_STARTED: "missing_item.guess_started",
+    ROUND_REVEALED: "missing_item.round_revealed",
+    FINAL_SCORE: "missing_item.final_score"
+});
+
 export const ReplayEvent = Object.freeze({
     Global: GlobalReplayEvent,
     ContextClues: ContextCluesReplayEvent,
@@ -59,4 +66,5 @@ export const ReplayEvent = Object.freeze({
     ZooDetective: ZooDetectiveReplayEvent,
     ZooFeeder: ZooFeederReplayEvent,
     FryFood: FryFoodReplayEvent,
+    MissingItem: MissingItemReplayEvent,
 });

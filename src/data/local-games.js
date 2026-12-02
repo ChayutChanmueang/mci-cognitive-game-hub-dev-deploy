@@ -1,0 +1,31 @@
+// Games that exist in code but have no `game_list_data` row yet.
+//
+// They are listed only in the Test Game Hub (#/test-game-hub) so they can be played before
+// being registered in the database. Their gid is a placeholder: launches from the Test Game Hub
+// never create a user_game_history row, so no score or replay log is written for them.
+//
+// An entry is hidden automatically once a database row with the same `name` exists, so it is
+// safe to leave here for a while — but delete it after the game is registered.
+
+export const LOCAL_GAME_GID_PREFIX = "LOCAL-";
+
+export const LOCAL_GAMES = Object.freeze([
+    Object.freeze({
+        gid: `${LOCAL_GAME_GID_PREFIX}missing-item`,
+        name: "missing-item",
+        th_name: "อะไรหายไป",
+        mci_group: "Memory",
+        max_score: null,
+        created_at: null,
+    }),
+]);
+
+export function getLocalGameByGid(gid) {
+    const parsedGid = String(gid || "").trim();
+    return LOCAL_GAMES.find((game) => game.gid === parsedGid) || null;
+}
+
+export function getLocalGamesByMciGroup(mciGroup) {
+    const parsedGroup = String(mciGroup || "").trim();
+    return LOCAL_GAMES.filter((game) => game.mci_group === parsedGroup);
+}

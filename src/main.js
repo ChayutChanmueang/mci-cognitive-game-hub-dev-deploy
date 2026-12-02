@@ -46,6 +46,7 @@ import {
     getPlayersCsvFilename,
 } from "./util/player-csv-export.js";
 import { getProgramDateRange } from "./util/program-date-util.js";
+import { getLocalGameByGid, getLocalGamesByMciGroup } from "./data/local-games.js";
 import StringUtil from "./util/string-util.js";
 import { EventBus } from "./core/EventBus.js";
 import AudioManager from "./core/audio-manager.js";
@@ -90,6 +91,7 @@ const BACK_BUTTON_PROTECTED_SLUGS = new Set([
     "zoo-detective",
     "zoo-detective-household",
     "fry-food",
+    "missing-item",
 ]);
 const GAME_COLORS = Object.freeze({
     "zoo-feeder": { border: "#DE8D23", header: "#FEA837", textPrimary: "#945E17", textSecondary: "#DE8519" },
@@ -101,6 +103,7 @@ const GAME_COLORS = Object.freeze({
     "context-clues": { border: "#C73969", header: "#E34F81", textPrimary: "#8F2448", textSecondary: "#C8577C" },
     "zoo-detective-household": { border: "#B8860B", header: "#DAA520", textPrimary: "#6B4226", textSecondary: "#8B6914" },
     "fry-food": { border: "#DE8D23", header: "#FEA837", textPrimary: "#945E17", textSecondary: "#DE8519" },
+    "missing-item": { border: "#E07B62", header: "#FF9E85", textPrimary: "#8A4535", textSecondary: "#D46A50" },
 });
 let activeThemeColors = null;
 EventBus.on("minigame:theme-ready", (colors) => {
@@ -514,6 +517,16 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.hash = nextHash;
         return undefined;
     };
+
+    // Database rows by slug, used to hide local (unregistered) games once they have a row.
+    const getRegisteredGamesBySlug = async () => {
+        const games = await db.getAllGames();
+        return new Map(games.map((game) => [StringUtil.toSlug(game?.name || ""), game]));
+    };
+
+    const getRegisteredGameSlugs = async () => new Set((await getRegisteredGamesBySlug()).keys());
+
+    const findRegisteredGameBySlug = async (slug) => (await getRegisteredGamesBySlug()).get(slug) || null;
 
     const persistSelectedGame = (selectedGame) => {
         SessionStorageManager.save(SELECTED_GAME_STORAGE.gid, String(selectedGame?.gid || "").trim());
@@ -1086,7 +1099,32 @@ document.addEventListener("DOMContentLoaded", () => {
         showUiRoot();
 
         await renderTestGameHubScreen(uiRoot, {
-            loadGamesByCategory: (categoryId, pageOptions) => db.getGamesByMciGroup(categoryId, pageOptions),
+            loadGamesByCategory: async (categoryId, pageOptions = {}) => {
+                const result = await db.getGamesByMciGroup(categoryId, pageOptions);
+                if ((Number(pageOptions.offset) || 0) > 0) {
+                    return result;
+                }
+
+                // Append games that are in code but not registered in game_list_data yet
+                // (src/data/local-games.js). A game with a database row (matched by slug, in any
+                // group or page) is listed from the database with its real gid instead.
+                const candidates = getLocalGamesByMciGroup(categoryId);
+                let registeredSlugs = new Set((result.items || []).map((item) => StringUtil.toSlug(item?.name || "")));
+                if (candidates.length > 0) {
+                    try {
+                        registeredSlugs = await getRegisteredGameSlugs();
+                    } catch (error) {
+                        console.warn("Unable to check registered games; using the current page only:", error);
+                    }
+                }
+                const localGames = candidates.filter((game) => !registeredSlugs.has(game.name));
+
+                return {
+                    ...result,
+                    items: [...(result.items || []), ...localGames],
+                    total: (Number(result.total) || 0) + localGames.length,
+                };
+            },
             initialScene: options.initialScene,
             initialCategory: options.initialCategory,
             sharedState: testGameHubUiState,
@@ -2471,7 +2509,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 let selectedGame = null;
 
                 try {
-                    selectedGame = await db.getGameByGid(route.gid);
+                    const localGame = getLocalGameByGid(route.gid);
+                    if (localGame) {
+                        // Prefer the database row once the game is registered.
+                        const registeredGame = await findRegisteredGameBySlug(localGame.name);
+                        if (registeredGame) {
+                            const testLaunchGid = String(SessionStorageManager.get(TEST_GAME_HUB_LAUNCH_GID_KEY, "") || "").trim();
+                            if (testLaunchGid === route.gid) {
+                                SessionStorageManager.save(TEST_GAME_HUB_LAUNCH_GID_KEY, registeredGame.gid);
+                            }
+                            persistSelectedGame({ ...(getPersistedSelectedGameByGid(route.gid) || {}), ...registeredGame });
+                            await navigateTo(getGameRouteHash(registeredGame), { replace: true });
+                            return;
+                        }
+                        selectedGame = localGame;
+                    } else {
+                        selectedGame = await db.getGameByGid(route.gid);
+                    }
                 } catch (error) {
                     console.error(`Unable to fetch game by gid ${route.gid}:`, error);
                 }
