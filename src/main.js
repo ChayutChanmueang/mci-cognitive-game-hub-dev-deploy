@@ -92,6 +92,7 @@ const BACK_BUTTON_PROTECTED_SLUGS = new Set([
     "zoo-detective-household",
     "fry-food",
     "missing-item",
+    "pill-cabinet",
 ]);
 const GAME_COLORS = Object.freeze({
     "zoo-feeder": { border: "#DE8D23", header: "#FEA837", textPrimary: "#945E17", textSecondary: "#DE8519" },
@@ -104,6 +105,7 @@ const GAME_COLORS = Object.freeze({
     "zoo-detective-household": { border: "#B8860B", header: "#DAA520", textPrimary: "#6B4226", textSecondary: "#8B6914" },
     "fry-food": { border: "#DE8D23", header: "#FEA837", textPrimary: "#945E17", textSecondary: "#DE8519" },
     "missing-item": { border: "#E07B62", header: "#FF9E85", textPrimary: "#8A4535", textSecondary: "#D46A50" },
+    "pill-cabinet": { border: "#D9692F", header: "#FF8A50", textPrimary: "#7A3E1D", textSecondary: "#E0612A" },
 });
 let activeThemeColors = null;
 EventBus.on("minigame:theme-ready", (colors) => {

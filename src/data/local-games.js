@@ -19,6 +19,14 @@ export const LOCAL_GAMES = Object.freeze([
         max_score: null,
         created_at: null,
     }),
+    Object.freeze({
+        gid: `${LOCAL_GAME_GID_PREFIX}pill-cabinet`,
+        name: "pill-cabinet",
+        th_name: "จัดตู้ยา",
+        mci_group: "Visuospatial",
+        max_score: null,
+        created_at: null,
+    }),
 ]);
 
 export function getLocalGameByGid(gid) {

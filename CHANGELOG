@@ -1,5 +1,14 @@
 # Development Log (Changelog)
 
+## [2026-12-02] - v1.5.0
+- **Chayut Chanmueang**:
+  - add Pill Cabinet (จัดตู้ยา) visuospatial game, ported from prototypes/vsp_v2_01.html (VSP002)
+  - add start panel, top-bar HUD, game-over panel and score/misfit popups to Pill Cabinet
+  - add 3 difficulty levels for Pill Cabinet (1, 2 or 3 shelves), chosen before entering the game
+  - show the solution in the cabinet after 3 misfits in a row
+  - add Pill Cabinet replay events and list it in the Test Game Hub (Visuospatial)
+  - play the congratulation effect when time is up in Pill Cabinet and Missing Item, before the game-over panel
+
 ## [2026-12-02] - v1.4.0
 - **Chayut Chanmueang**:
   - add Missing Item (อะไรหายไป) memory game, ported from prototypes/mem_v2_01.html (MEM002)

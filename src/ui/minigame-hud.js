@@ -64,6 +64,7 @@ export class MinigameHUD {
             "postcard-reader",
             "fry-food",
             "missing-item",
+            "pill-cabinet",
         ];
         if (topbarStyleGames.includes(this.options.gameSlug)) {
             container.classList.add("minigame-hud--zoo-feeder");

@@ -364,6 +364,10 @@ export default class GameplayScene extends Phaser.Scene {
         this.replayLog.addEvent(ReplayEvent.MissingItem.FINAL_SCORE, { data: this.score });
         this.replayLog.pushToDatabase();
 
+        // Congratulate the player for the session, then wait for the effect (1.5s) to finish
+        // before the game-over panel opens (same as fry-food).
+        showLevelCompleteEffect();
+
         // Score is saved by the shell's game-over handler (src/main.js), as for fry-food.
         this.time.delayedCall(1500, () => {
             EventBus.emit('minigame:game-over', {

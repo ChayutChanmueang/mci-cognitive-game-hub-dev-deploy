@@ -58,6 +58,13 @@ export const MissingItemReplayEvent = Object.freeze({
     FINAL_SCORE: "missing_item.final_score"
 });
 
+export const PillCabinetReplayEvent = Object.freeze({
+    ROUND_SHOWN: "pill_cabinet.round_shown",
+    ITEM_RETURNED: "pill_cabinet.item_returned",
+    ROUND_REVEALED: "pill_cabinet.round_revealed",
+    FINAL_SCORE: "pill_cabinet.final_score"
+});
+
 export const ReplayEvent = Object.freeze({
     Global: GlobalReplayEvent,
     ContextClues: ContextCluesReplayEvent,
@@ -67,4 +74,5 @@ export const ReplayEvent = Object.freeze({
     ZooFeeder: ZooFeederReplayEvent,
     FryFood: FryFoodReplayEvent,
     MissingItem: MissingItemReplayEvent,
+    PillCabinet: PillCabinetReplayEvent,
 });
